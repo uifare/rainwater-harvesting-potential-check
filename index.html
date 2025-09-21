@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rainwater Harvesting Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="phone">
+    <header>Rainwater Harvesting Demo</header>
+    <div class="content">
+      <form id="demoForm">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="e.g., Raj" required>
+
+        <label for="location">Location</label>
+        <input id="location" name="location" type="text" placeholder="e.g., Delhi" required>
+
+        <label for="roofArea">Roof Area (m²)</label>
+        <input id="roofArea" name="roofArea" type="number" placeholder="100" required>
+
+        <label for="openSpace">Open Space (m²)</label>
+        <input id="openSpace" name="openSpace" type="number" placeholder="10" required>
+
+        <label for="rainfall">Annual Rainfall (mm)</label>
+        <input id="rainfall" name="rainfall" type="number" placeholder="600">
+
+        <button type="submit">Calculate</button>
+      </form>
+
+      <div id="result" class="result-card" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    function calcRunoff(roofArea, rainfall) {
+      return roofArea * rainfall * 0.85; // liters/year
+    }
+    function estimateStructure(liters, openSpace) {
+      if (liters >= 30000 && openSpace >= 4) return "Recharge Pit";
+      if (liters >= 30000 && openSpace >= 1) return "Recharge Trench/Shaft";
+      return "Storage Tank / Community Recharge";
+    }
+    function estimateCost(liters) {
+      return Math.round((liters/100)*15);
+    }
+
+    const form = document.getElementById('demoForm');
+    const result = document.getElementById('result');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const roof = +form.roofArea.value;
+      const rain = form.rainfall.value ? +form.rainfall.value : 500;
+      const open = +form.openSpace.value;
+
+      const liters = calcRunoff(roof, rain);
+      const structure = estimateStructure(liters, open);
+      const cost = estimateCost(liters);
+
+      result.innerHTML = `
+        <h3>Results</h3>
+        <p><b>Rainwater Potential:</b> ${liters.toLocaleString()} L/year</p>
+        <p><b>Suggested Structure:</b> ${structure}</p>
+        <p><b>Estimated Cost:</b> ₹${cost.toLocaleString()}</p>
+      `;
+      result.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
